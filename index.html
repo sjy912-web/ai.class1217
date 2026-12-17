@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>8살의 시야가 되어보자 — 1학년 2반 교실</title>
+  <style>
+    :root {
+      --bg: #0c1016;
+      --panel: #131923;
+      --panel-2: #192230;
+      --line: #273447;
+      --text: #e9eff7;
+      --muted: #8ea0b9;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: #0f151e;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    .brand small {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .phase-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+    .phase-pill.kid {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 288px;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .stage-col {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: calc(100dvh - 116px);
+      background: #17202b;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid #2b384c;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+      user-select: none;
+    }
+
+    #view {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #view:active {
+      cursor: grabbing;
+    }
+
+    .minimap-box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 126px;
+      height: 126px;
+      border-radius: 10px;
+      background: rgba(11, 16, 24, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 4;
+    }
+    #minimap {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-chip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(11, 16, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #f1f5f9;
+      pointer-events: none;
+      z-index: 4;
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      margin-top: -5px;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.6;
+    }
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+    }
+    .crosshair::before { left: 4px; top: 0; width: 2px; height: 10px; }
+    .crosshair::after { top: 4px; left: 0; height: 2px; width: 10px; }
+
+    .prompt-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 6;
+      pointer-events: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 92%;
+    }
+
+    .act-btn {
+      pointer-events: auto;
+      background: rgba(12, 18, 28, 0.9);
+      border: 1.5px solid var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+    .act-btn kbd {
+      background: var(--accent);
+      color: #05131f;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 900;
+    }
+    .act-btn.warn {
+      border-color: var(--warn);
+    }
+    .act-btn.warn kbd {
+      background: var(--warn);
+      color: #1f1302;
+    }
+    .act-btn.friend {
+      border-color: #f472b6;
+    }
+    .act-btn.friend kbd {
+      background: #f472b6;
+      color: #2d0b1e;
+    }
+
+    .toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 17, 26, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      z-index: 8;
+      max-width: 56%;
+      text-align: center;
+      line-height: 1.4;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      word-break: keep-all;
+    }
+    .toast.show { display: block; }
+    .toast.bad { border-color: var(--bad); color: #fecaca; }
+    .toast.good { border-color: var(--good); color: #a7f3d0; }
+
+    /* 시작 오버레이 */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 14, 21, 0.56);
+      backdrop-filter: blur(3.5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .start-card {
+      background: rgba(15, 22, 33, 0.94);
+      border: 1px solid #354760;
+      border-radius: 18px;
+      padding: 26px 22px 20px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .start-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .start-card h1 {
+      margin: 0 0 9px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .start-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.62;
+      color: #cbd5e1;
+      word-break: keep-all;
+    }
+    .key-hints {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      background: #0d131d;
+      border: 1px solid #243043;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+    }
+    .key-hints b { color: #e2e8f0; }
+    .start-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--warn);
+      color: #1f1302;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .start-btn:hover { filter: brightness(1.06); }
+    .start-sub-btn {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #33455e;
+      border-radius: 10px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .start-sub-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .foot-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-btn {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mini-btn.on {
+      color: #fff;
+      border-color: var(--accent);
+      background: #1a2a3d;
+    }
+
+    .touch-controls {
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 6px 2px 0;
+      gap: 10px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 42px);
+      gap: 4px;
+    }
+    .pad-btn {
+      background: #182231;
+      border: 1px solid #304157;
+      border-radius: 9px;
+      color: #e2e8f0;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+    .pad-btn:active {
+      background: #27405d;
+      border-color: var(--accent);
+    }
+    .touch-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 62px);
+      gap: 5px;
+    }
+    .pad-btn.wide {
+      grid-column: span 2;
+      height: 40px;
+      font-size: 12px;
+      background: #0f273a;
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .h-val {
+      font-size: 27px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.8px;
+      line-height: 1;
+    }
+    .h-val span {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-left: 2px;
+    }
+    .h-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 9px;
+    }
+    .h-role {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .h-role.adult {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .h-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .h-btn {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.25;
+    }
+    .h-btn small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .h-btn.active {
+      border-color: var(--accent);
+      background: #1a2d43;
+      color: #fff;
+    }
+
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .m-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      background: #101620;
+      border: 1px solid #222e40;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .m-item:hover {
+      border-color: #3d5270;
+    }
+    .m-item.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+      color: #a7f3d0;
+    }
+    .m-item.warn-done {
+      border-color: rgba(239, 68, 68, 0.48);
+      background: rgba(239, 68, 68, 0.09);
+      color: #fecaca;
+    }
+    .m-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #243247;
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .m-item.done .m-num { background: var(--good); color: #051c14; }
+    .m-item.warn-done .m-num { background: var(--bad); color: #fff; }
+    .m-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .m-item.warn-done .m-sub { color: #fca5a5; }
+    .m-item.done .m-sub { color: #6ee7b7; }
+
+    .log-box {
+      background: #0d121b;
+      border: 1px solid #233043;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.8px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .log-box b { color: #7dd3fc; font-weight: 600; }
+    .c-good { color: #6ee7b7; }
+    .c-warn { color: #fcd34d; }
+    .c-bad { color: #fca5a5; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--good);
+      background: #0d2b22;
+      color: #a7f3d0;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cta-btn.to-kid {
+      border-color: var(--warn);
+      background: #332308;
+      color: #fde68a;
+    }
+
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+      aside { border-left: none; border-top: 1px solid var(--line); }
+      .touch-controls { display: flex; }
+      .minimap-box { width: 92px; height: 92px; }
+      .toast { max-width: 82%; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="dot" id="hdr-dot"></span>
+      <span>1학년 2반 교실</span>
+      <small>8살의 시야 체험</small>
+    </div>
+    <span class="phase-pill kid" id="phase-pill">8살 눈높이 (112cm)</span>
+  </header>
+
+  <main>
+    <section class="stage-col">
+      <div class="viewport-wrap" id="viewport-wrap">
+        <canvas id="view"></canvas>
+
+        <div class="minimap-box">
+          <canvas id="minimap" width="160" height="160"></canvas>
+        </div>
+
+        <div class="hud-chip" id="hud-chip">H 112cm · PITCH +7°<br>조명: ON</div>
+        <div class="crosshair"></div>
+        <div class="toast" id="toast"></div>
+        <div class="prompt-wrap" id="prompt-wrap"></div>
+
+        <!-- 시작 오버레이 -->
+        <div class="start-overlay" id="start-overlay">
+          <div class="start-card">
+            <span class="start-eyebrow">1학년 2반 교실 · 눈높이 체험</span>
+            <h1>8살의 시야가 되어보자</h1>
+            <p>교실과 선생님은 그대로인데, 눈높이만 낮추면 무엇이 달라질까요? 친구들이 앉아 있는 1학년 2반을 걸어 다니며 칠판·선생님·스위치·포스터를 직접 확인해 보세요.</p>
+            <div class="key-hints">
+              <div><b>WASD / ↑↓</b> 앞·뒤·옆 이동</div>
+              <div><b>드래그 / ←→</b> 시선 돌리기</div>
+              <div><b>E</b> 대상 확인 · 친구 대화</div>
+              <div><b>Space</b> 점프 · <b>C</b> 앉기</div>
+            </div>
+            <button class="start-btn" id="start-btn">8살의 시야로 들어가기 (112cm)</button>
+            <button class="start-sub-btn" id="start-teacher-btn">먼저 선생님 시선(165cm)으로 보기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모바일/터치 패드 -->
+      <div class="touch-controls">
+        <div class="dpad">
+          <div class="pad-btn" data-key="q">↺</div>
+          <div class="pad-btn" data-key="w">▲</div>
+          <div class="pad-btn" data-key="t">↻</div>
+          <div class="pad-btn" data-key="a">◀</div>
+          <div class="pad-btn" data-key="s">▼</div>
+          <div class="pad-btn" data-key="d">▶</div>
+        </div>
+        <div class="touch-actions">
+          <button class="pad-btn" id="touch-jump">점프</button>
+          <button class="pad-btn" id="touch-sit">앉기</button>
+          <button class="pad-btn wide" id="touch-act">E · 확인</button>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <span>클릭+드래그로 둘러보기 · <b>1/2/3</b> 높이 전환 · 친구 5명에게 다가가 <b>E</b></span>
+        <div class="foot-btns">
+          <button class="mini-btn" id="btn-sound">소리 끔</button>
+          <button class="mini-btn" id="btn-reset">처음부터</button>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <div class="card-title">
+          <span>현재 눈높이</span>
+          <span id="pitch-info">시선 +7°</span>
+        </div>
+        <div class="h-row">
+          <div class="h-val" id="h-val">112<span>cm</span></div>
+          <span class="h-role" id="h-role">8살 서기</span>
+        </div>
+        <div class="h-btns">
+          <button class="h-btn" data-h="88">88cm<small>8살 착석</small></button>
+          <button class="h-btn active" data-h="112">112cm<small>8살 서기</small></button>
+          <button class="h-btn" data-h="165">165cm<small>교사</small></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="mission-hdr">교실 둘러보기 (0 / 4)</span>
+          <span style="font-weight:500;">누르면 시선 회전</span>
+        </div>
+        <div class="mission-list" id="mission-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>실시간 시야 정보</span><span>LIVE</span></div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+
+      <button class="cta-btn" id="phase-switch-btn">교사 시선(165cm)으로 바꿔서 보기</button>
+    </aside>
+  </main>
+
+  <script>
+    /* ================= 1. 유틸 ================= */
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    /* ================= 2. 텍스처 생성 ================= */
+    function makeChalkboardTex() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 360;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 360);
+      grad.addColorStop(0, '#224d3d');
+      grad.addColorStop(1, '#1b3d31');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 1024, 360);
+
+      for (let i = 0; i < 650; i++) {
+        g.fillStyle = `rgba(255,255,255,${Math.random() * 0.035})`;
+        g.fillRect(Math.random() * 1024, Math.random() * 360, 2 + Math.random() * 12, 2 + Math.random() * 4);
+      }
+
+      g.strokeStyle = '#9b7650';
+      g.lineWidth = 14;
+      g.strokeRect(7, 7, 1010, 346);
+      g.strokeStyle = 'rgba(255,255,255,0.14)';
+      g.lineWidth = 2;
+      g.strokeRect(18, 18, 988, 324);
+
+      g.font = 'bold 28px "Malgun Gothic", sans-serif';
+      g.fillStyle = 'rgba(235, 244, 240, 0.86)';
+      g.fillText('12월 17일 (목)  1교시 수학', 48, 66);
+
+      g.font = '900 44px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#fef08a';
+      g.fillText('틀려도 괜찮아요!', 48, 134);
+
+      g.font = 'bold 34px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#f1f5f9';
+      g.fillText('모르면 꼭 손 들어 보세요', 48, 192);
+
+      g.fillStyle = 'rgba(254, 226, 226, 0.14)';
+      g.fillRect(40, 224, 520, 100);
+      g.font = 'bold 30px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#fda4af';
+      g.fillText('★ 내일 준비물: 색종이, 풀, 가위', 56, 268);
+      g.font = 'bold 26px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#e2e8f0';
+      g.fillText('알림장 12쪽 꼭 써 가기 (숙제: 28p)', 56, 308);
+
+      g.strokeStyle = 'rgba(255,255,255,0.28)';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(640, 44); g.lineTo(640, 320); g.stroke();
+      g.font = '900 58px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#ffffff';
+      g.fillText('3 + 4 = ?', 690, 138);
+      g.fillStyle = '#fde047';
+      g.fillText('5 + 2 = ?', 690, 224);
+      g.font = 'bold 28px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#bbf7d0';
+      g.fillText('자신 있게 발표!', 710, 294);
+      return c;
+    }
+
+    function makePosterTex() {
+      const c = document.createElement('canvas');
+      c.width = 420; c.height = 300;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fffbeb';
+      g.fillRect(0, 0, 420, 300);
+      g.strokeStyle = '#d97706';
+      g.lineWidth = 10;
+      g.strokeRect(5, 5, 410, 290);
+
+      g.fillStyle = '#fef3c7';
+      g.fillRect(22, 22, 376, 62);
+      g.textAlign = 'center';
+      g.font = '800 28px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#b45309';
+      g.fillText('1학년 2반 안심 안내', 210, 62);
+
+      g.font = '900 38px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#92400e';
+      g.fillText('도움이 필요하면', 210, 142);
+      g.fillStyle = '#c2410c';
+      g.fillText('언제든 말해요', 210, 192);
+
+      g.font = 'bold 21px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#78716c';
+      g.fillText('담임선생님 · Wee클래스 (3층)', 210, 246);
+      g.fillStyle = '#ef4444';
+      g.font = 'bold 20px sans-serif';
+      g.fillText('♥', 210, 274);
+      return c;
+    }
+
+    function makeDoorTex() {
+      const c = document.createElement('canvas');
+      c.width = 360; c.height = 700;
+      const g = c.getContext('2d');
+      const wood = g.createLinearGradient(0, 0, 360, 0);
+      wood.addColorStop(0, '#c89b6e');
+      wood.addColorStop(0.5, '#d7ad82');
+      wood.addColorStop(1, '#b88a5d');
+      g.fillStyle = wood;
+      g.fillRect(0, 0, 360, 700);
+      g.strokeStyle = '#6f4f32';
+      g.lineWidth = 14;
+      g.strokeRect(7, 7, 346, 686);
+
+      g.fillStyle = '#9fb6cb';
+      g.fillRect(72, 58, 216, 226);
+      g.fillStyle = '#d9e7f2';
+      g.fillRect(82, 68, 196, 70);
+      g.fillStyle = '#94a3b8';
+      g.fillRect(82, 138, 196, 98);
+      g.fillStyle = '#64748b';
+      g.fillRect(82, 236, 196, 38);
+      g.fillStyle = 'rgba(255,255,255,0.28)';
+      g.beginPath();
+      g.moveTo(100, 68); g.lineTo(155, 68); g.lineTo(115, 274); g.lineTo(82, 274);
+      g.closePath(); g.fill();
+      g.strokeStyle = '#475569';
+      g.lineWidth = 10;
+      g.strokeRect(72, 58, 216, 226);
+
+      g.strokeStyle = 'rgba(70,45,25,0.3)';
+      g.lineWidth = 4;
+      g.strokeRect(52, 336, 256, 290);
+
+      g.fillStyle = '#475569';
+      roundRectPath(g, 286, 354, 34, 44, 6); g.fill();
+      g.fillStyle = '#e2e8f0';
+      roundRectPath(g, 252, 368, 56, 16, 6); g.fill();
+      return c;
+    }
+
+    function makeBulletinTex() {
+      const c = document.createElement('canvas');
+      c.width = 760; c.height = 240;
+      const g = c.getContext('2d');
+      g.fillStyle = '#b98f61';
+      g.fillRect(0, 0, 760, 240);
+      g.strokeStyle = '#6b4d2e';
+      g.lineWidth = 12;
+      g.strokeRect(6, 6, 748, 228);
+
+      g.fillStyle = '#fef3c7';
+      g.fillRect(250, 20, 260, 42);
+      g.textAlign = 'center';
+      g.font = '900 22px "Malgun Gothic", sans-serif';
+      g.fillStyle = '#92400e';
+      g.fillText('우리 반 친구들 작품', 380, 48);
+
+      const cards = [
+        { x: 38, bg: '#fff', draw: () => { g.fillStyle='#facc15'; g.beginPath(); g.arc(92,126,20,0,7); g.fill(); g.fillStyle='#22c55e'; g.fillRect(48,176,92,28); } },
+        { x: 184, bg: '#f0f9ff', draw: () => { g.fillStyle='#3b82f6'; g.fillRect(204,130,52,60); g.fillStyle='#ef4444'; g.beginPath(); g.moveTo(194,130); g.lineTo(230,96); g.lineTo(266,130); g.fill(); } },
+        { x: 330, bg: '#fefce8', draw: () => { g.fillStyle='#f472b6'; g.beginPath(); g.arc(384,132,18,0,7); g.fill(); g.strokeStyle='#16a34a'; g.lineWidth=4; g.beginPath(); g.moveTo(384,150); g.lineTo(384,196); g.stroke(); } },
+        { x: 476, bg: '#ecfdf5', draw: () => { g.fillStyle='#fb923c'; g.beginPath(); g.arc(530,152,22,0,7); g.fill(); g.strokeStyle='#111'; g.lineWidth=2; g.stroke(); } },
+        { x: 622, bg: '#fff1f2', draw: () => { g.fillStyle='#8b5cf6'; g.fillRect(640,118,68,72); g.fillStyle='#fde047'; g.fillRect(654,134,40,40); } }
+      ];
+      cards.forEach(k => {
+        g.fillStyle = k.bg;
+        g.fillRect(k.x, 82, 108, 128);
+        k.draw();
+        g.fillStyle = '#ef4444';
+        g.beginPath(); g.arc(k.x + 54, 88, 4, 0, 7); g.fill();
+      });
+      return c;
+    }
+
+    function makeTeacherSprite() {
+      const c = document.createElement('canvas');
+      c.width = 280; c.height = 560;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 280, 560);
+
+      g.fillStyle = '#334155';
+      g.fillRect(92, 310, 42, 224);
+      g.fillRect(146, 310, 42, 224);
+      g.fillStyle = '#1e293b';
+      roundRectPath(g, 84, 526, 52, 24, 8); g.fill();
+      roundRectPath(g, 144, 526, 52, 24, 8); g.fill();
+
+      g.fillStyle = '#3b5978';
+      roundRectPath(g, 62, 146, 156, 186, 32); g.fill();
+      g.fillStyle = '#f8fafc';
+      g.beginPath();
+      g.moveTo(114, 146); g.lineTo(140, 256); g.lineTo(166, 146); g.closePath(); g.fill();
+      g.fillStyle = '#314c66';
+      roundRectPath(g, 46, 164, 34, 120, 14); g.fill();
+      roundRectPath(g, 200, 164, 34, 118, 14); g.fill();
+      g.fillStyle = '#f5cfb2';
+      g.beginPath(); g.ellipse(64, 290, 15, 18, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(216, 286, 15, 18, 0, 0, 7); g.fill();
+      g.strokeStyle = '#dc2626';
+      g.lineWidth = 7;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(212, 288); g.lineTo(244, 232); g.stroke();
+      g.fillStyle = '#e2e8f0';
+      g.strokeStyle = '#64748b';
+      g.lineWidth = 3;
+      g.fillRect(34, 258, 48, 60); g.strokeRect(34, 258, 48, 60);
+
+      g.fillStyle = '#f5cfb2';
+      g.fillRect(122, 120, 36, 36);
+      g.fillStyle = '#35261f';
+      g.beginPath(); g.ellipse(140, 82, 56, 62, 0, 0, 7); g.fill();
+      g.fillStyle = '#f8d7be';
+      g.beginPath(); g.ellipse(140, 84, 46, 52, 0, 0, 7); g.fill();
+      g.fillStyle = '#35261f';
+      g.beginPath();
+      g.moveTo(94, 70);
+      g.quadraticCurveTo(140, 22, 186, 70);
+      g.quadraticCurveTo(154, 48, 134, 62);
+      g.quadraticCurveTo(114, 52, 94, 70);
+      g.closePath(); g.fill();
+
+      g.fillStyle = '#2b1f1a';
+      g.beginPath(); g.arc(124, 82, 4.5, 0, 7); g.fill();
+      g.beginPath(); g.arc(156, 82, 4.5, 0, 7); g.fill();
+      g.fillStyle = 'rgba(244, 114, 114, 0.35)';
+      g.beginPath(); g.ellipse(112, 96, 8, 5, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(168, 96, 8, 5, 0, 0, 7); g.fill();
+      g.strokeStyle = '#9f4a40';
+      g.lineWidth = 4;
+      g.beginPath(); g.arc(140, 96, 15, 0.25, Math.PI - 0.25); g.stroke();
+      return c;
+    }
+
+    /* 앉아 있는 초1 친구 앞·뒷모습 스프라이트 */
+    function makeKidSprites(k) {
+      const makeSide = (isBack) => {
+        const c = document.createElement('canvas');
+        c.width = 200; c.height = 280;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, 200, 280);
+
+        // 다리/신발 (의자에 앉은 자세)
+        g.fillStyle = '#334155';
+        roundRectPath(g, 66, 186, 26, 76, 8); g.fill();
+        roundRectPath(g, 108, 186, 26, 76, 8); g.fill();
+        // 실내화 (흰색 + 포인트)
+        g.fillStyle = '#f8fafc';
+        roundRectPath(g, 62, 252, 34, 18, 7); g.fill();
+        roundRectPath(g, 104, 252, 34, 18, 7); g.fill();
+        g.fillStyle = k.accent;
+        g.fillRect(66, 256, 26, 5);
+        g.fillRect(108, 256, 26, 5);
+
+        // 몸통 (상의)
+        g.fillStyle = k.outfit;
+        roundRectPath(g, 48, 114, 104, 92, 24); g.fill();
+        // 앞면 옷 포인트 (카라/줄무늬)
+        if (!isBack) {
+          if (k.stripe) {
+            g.fillStyle = '#fff3e0';
+            g.fillRect(50, 142, 100, 11);
+            g.fillRect(50, 166, 100, 11);
+          } else {
+            g.fillStyle = '#ffffff';
+            g.beginPath();
+            g.moveTo(82, 114); g.lineTo(100, 134); g.lineTo(118, 114);
+            g.closePath(); g.fill();
+          }
+          // 양팔
+          g.fillStyle = k.outfit;
+          roundRectPath(g, 34, 126, 24, 62, 11); g.fill();
+          roundRectPath(g, 142, 126, 24, 62, 11); g.fill();
+          // 손
+          g.fillStyle = '#f7d2b5';
+          g.beginPath(); g.arc(46, 186, 10, 0, 7); g.fill();
+          g.beginPath(); g.arc(154, 186, 10, 0, 7); g.fill();
+        } else {
+          // 뒷면 후드 / 카라
+          g.fillStyle = k.accent;
+          roundRectPath(g, 66, 112, 68, 20, 10); g.fill();
+          g.fillStyle = k.outfit;
+          roundRectPath(g, 36, 126, 22, 58, 10); g.fill();
+          roundRectPath(g, 142, 126, 22, 58, 10); g.fill();
+        }
+
+        // 목
+        g.fillStyle = '#f4ccb0';
+        g.fillRect(88, 98, 24, 20);
+
+        // 머리 스타일별 뒤쪽
+        g.fillStyle = k.hair;
+        if (k.style === 'twin') {
+          g.beginPath(); g.ellipse(46, 80, 18, 26, 0.35, 0, 7); g.fill();
+          g.beginPath(); g.ellipse(154, 80, 18, 26, -0.35, 0, 7); g.fill();
+          g.fillStyle = k.accent;
+          g.beginPath(); g.arc(58, 62, 7, 0, 7); g.fill();
+          g.beginPath(); g.arc(142, 62, 7, 0, 7); g.fill();
+          g.fillStyle = k.hair;
+        } else if (k.style === 'pony') {
+          g.beginPath(); g.ellipse(isBack ? 100 : 142, isBack ? 94 : 68, 18, 26, isBack ? 0 : -0.45, 0, 7); g.fill();
+          g.fillStyle = k.accent;
+          g.beginPath(); g.arc(isBack ? 100 : 132, isBack ? 72 : 52, 8, 0, 7); g.fill();
+          g.fillStyle = k.hair;
+        }
+
+        // 머리 기본형
+        g.beginPath(); g.ellipse(100, 62, 46, 48, 0, 0, 7); g.fill();
+
+        if (!isBack) {
+          // 얼굴
+          g.fillStyle = '#f9d9bf';
+          g.beginPath(); g.ellipse(100, 66, 39, 41, 0, 0, 7); g.fill();
+
+          // 앞머리
+          g.fillStyle = k.hair;
+          if (k.style === 'bob') {
+            g.beginPath(); g.ellipse(62, 82, 13, 24, 0.1, 0, 7); g.fill();
+            g.beginPath(); g.ellipse(138, 82, 13, 24, -0.1, 0, 7); g.fill();
+            g.beginPath();
+            g.moveTo(60, 56); g.quadraticCurveTo(100, 14, 140, 56);
+            g.quadraticCurveTo(118, 44, 100, 52); g.quadraticCurveTo(82, 44, 60, 56);
+            g.closePath(); g.fill();
+            // 노란 핀
+            g.fillStyle = k.accent;
+            g.fillRect(118, 42, 16, 6);
+          } else if (k.style === 'curly') {
+            for (let x = 68; x <= 132; x += 16) {
+              g.beginPath(); g.arc(x, 38 + ((x / 16) % 2) * 4, 15, 0, 7); g.fill();
+            }
+          } else {
+            g.beginPath();
+            g.moveTo(60, 54); g.quadraticCurveTo(100, 14, 140, 54);
+            g.quadraticCurveTo(116, 42, 98, 52); g.quadraticCurveTo(80, 42, 60, 54);
+            g.closePath(); g.fill();
+          }
+
+          // 귀
+          g.fillStyle = '#f5cfb2';
+          g.beginPath(); g.arc(61, 68, 7, 0, 7); g.fill();
+          g.beginPath(); g.arc(139, 68, 7, 0, 7); g.fill();
+
+          // 눈
+          g.fillStyle = '#231915';
+          g.beginPath(); g.arc(85, 68, 4.4, 0, 7); g.fill();
+          g.beginPath(); g.arc(115, 68, 4.4, 0, 7); g.fill();
+          g.fillStyle = '#ffffff';
+          g.beginPath(); g.arc(86.5, 66.5, 1.5, 0, 7); g.fill();
+          g.beginPath(); g.arc(116.5, 66.5, 1.5, 0, 7); g.fill();
+
+          // 안경
+          if (k.glasses) {
+            g.strokeStyle = '#334155';
+            g.lineWidth = 2.8;
+            g.beginPath(); g.arc(85, 68, 12, 0, 7); g.stroke();
+            g.beginPath(); g.arc(115, 68, 12, 0, 7); g.stroke();
+            g.beginPath(); g.moveTo(97, 68); g.lineTo(103, 68); g.stroke();
+          }
+
+          // 볼터치 & 웃는 입
+          g.fillStyle = 'rgba(244, 114, 114, 0.36)';
+          g.beginPath(); g.ellipse(74, 80, 7, 4.5, 0, 0, 7); g.fill();
+          g.beginPath(); g.ellipse(126, 80, 7, 4.5, 0, 0, 7); g.fill();
+          g.strokeStyle = '#9c4e43';
+          g.lineWidth = 3.2;
+          g.lineCap = 'round';
+          g.beginPath(); g.arc(100, 80, 10, 0.25, Math.PI - 0.25); g.stroke();
+        } else {
+          // 뒷모습 귀 & 머리결
+          g.fillStyle = '#f5cfb2';
+          g.beginPath(); g.arc(54, 68, 7, 0, 7); g.fill();
+          g.beginPath(); g.arc(146, 68, 7, 0, 7); g.fill();
+          g.fillStyle = k.hair;
+          if (k.style === 'bob') {
+            roundRectPath(g, 58, 56, 84, 50, 18); g.fill();
+          } else {
+            g.beginPath(); g.ellipse(100, 62, 46, 48, 0, 0, 7); g.fill();
+          }
+          if (k.style === 'bob') {
+            g.fillStyle = k.accent;
+            g.fillRect(114, 62, 18, 6);
+          }
+          if (k.style === 'curly') {
+            for (let x = 66; x <= 134; x += 17) {
+              g.beginPath(); g.arc(x, 38 + ((x / 17) % 2) * 5, 13, 0, 7); g.fill();
+            }
+          }
+          if (k.style === 'pony') {
+            g.fillStyle = k.accent;
+            g.beginPath(); g.arc(100, 72, 9, 0, 7); g.fill();
+            g.fillStyle = k.hair;
+            g.beginPath(); g.ellipse(100, 96, 17, 25, 0, 0, 7); g.fill();
+          }
+        }
+        return c;
+      };
+      return { front: makeSide(false), back: makeSide(true) };
+    }
+
+    const TEX = {
+      board: makeChalkboardTex(),
+      poster: makePosterTex(),
+      door: makeDoorTex(),
+      bulletin: makeBulletinTex(),
+      teacher: makeTeacherSprite()
+    };
+
+    /* ================= 3. 교실 구조 · 친구 5명 · 미션 ================= */
+    const ROOM_W = 8.0, ROOM_D = 8.0, ROOM_H = 2.8;
+    const PODIUM = { x0: 3.35, x1: 4.65, z0: 1.72, z1: 2.28, h: 1.08 };
+    const TEACHER_POS = { x: 4.0, z: 1.24, h: 1.65 };
+
+    const CLASSMATES = [
+      {
+        id: 'minseo', name: '민서', cx: 1.45, cz: 3.40,
+        hair: '#4a3022', outfit: '#f472b6', accent: '#fde047', bag: '#ec4899',
+        style: 'bob', glasses: false, stripe: false, seed: 0.4, h: 1.07,
+        kidLines: ['나도 교탁 때문에 아래 줄 안 보여...', '손 들었는데 쌤이 보실까?', '우리 앞으로 좀 가볼래?'],
+        teacherLines: ['선생님! 아래 줄이 가려졌어요!', '저 색종이 챙겨왔어요!']
+      },
+      {
+        id: 'doyun', name: '도윤', cx: 6.18, cz: 3.40,
+        hair: '#1f242c', outfit: '#3b82f6', accent: '#bfdbfe', bag: '#2563eb',
+        style: 'short', glasses: false, stripe: false, seed: 1.7, h: 1.09,
+        kidLines: ['스위치 점프해야 닿더라 ㅋㅋ', '너도 칠판 눈부시지?', '1학년은 다 이래~'],
+        teacherLines: ['선생님 저 불 끌 수 있어요!', '3 더하기 4는 7이에요!']
+      },
+      {
+        id: 'seoyeon', name: '서연', cx: 1.45, cz: 5.20,
+        hair: '#3b2820', outfit: '#34d399', accent: '#fb7185', bag: '#f59e0b',
+        style: 'twin', glasses: false, stripe: false, seed: 2.9, h: 1.06,
+        kidLines: ['여기서 보니까 쌤 엄청 커...', '내일 준비물 뭐였지?', '알림장 같이 보자'],
+        teacherLines: ['선생님, 숙제 몇 쪽이에요?', '민서가 칠판이 안 보인대요!']
+      },
+      {
+        id: 'jiho', name: '지호', cx: 4.00, cz: 5.20,
+        hair: '#5c3c24', outfit: '#fb923c', accent: '#fef3c7', bag: '#10b981',
+        style: 'curly', glasses: true, stripe: true, seed: 4.1, h: 1.08,
+        kidLines: ['앉으니까 칠판이 더 안 보여', '저 포스터 너무 높아...', '내 자리에서 한번 봐봐'],
+        teacherLines: ['선생님, 문 밖이 안 보여요!', '저 이거 다 풀었어요!']
+      },
+      {
+        id: 'hayoon', name: '하윤', cx: 6.18, cz: 5.20,
+        hair: '#2b2220', outfit: '#a78bfa', accent: '#fde68a', bag: '#8b5cf6',
+        style: 'pony', glasses: false, stripe: false, seed: 5.2, h: 1.07,
+        kidLines: ['유리창 높아서 복도 안 보여', '아까 불 끌 때 펄쩍 뛰었어', '나도 2반이야, 안녕!'],
+        teacherLines: ['선생님, 복도에 누가 온 것 같아요', '오늘 수학 재밌었어요!']
+      }
+    ];
+    CLASSMATES.forEach(k => {
+      k.sprites = makeKidSprites(k);
+      k.z = k.cz + 0.44;
+      k.lineIdx = 0;
+    });
+
+    const DESKS = [
+      { cx: 1.45, cz: 3.40, kid: CLASSMATES[0] },
+      { cx: 4.00, cz: 3.40, seat: true },
+      { cx: 6.18, cz: 3.40, kid: CLASSMATES[1] },
+      { cx: 1.45, cz: 5.20, kid: CLASSMATES[2] },
+      { cx: 4.00, cz: 5.20, kid: CLASSMATES[3] },
+      { cx: 6.18, cz: 5.20, kid: CLASSMATES[4] }
+    ];
+
+    const COLLIDERS = [
+      { x0: PODIUM.x0, x1: PODIUM.x1, z0: PODIUM.z0, z1: PODIUM.z1 },
+      { x0: 1.0, x1: 7.0, z0: 7.45, z1: 8.0 },
+      { x0: TEACHER_POS.x - 0.28, x1: TEACHER_POS.x + 0.28, z0: TEACHER_POS.z - 0.25, z1: TEACHER_POS.z + 0.25 }
+    ];
+    DESKS.forEach(d => {
+      COLLIDERS.push({
+        x0: d.cx - 0.39, x1: d.cx + 0.39,
+        z0: d.cz - 0.26, z1: d.kid ? d.cz + 0.66 : d.cz + 0.26
+      });
+    });
+
+    const MISSIONS = [
+      {
+        id: 'board',
+        title: '칠판 숙제 확인',
+        x: 4.0, y: 1.32, z: 0.2,
+        standX: 4.0, standZ: 2.75, range: 3.9,
+        adultMsg: '하단 "내일 준비물" 줄까지 또렷하게 보입니다',
+        kidMsg: '교탁(108cm)이 아래 줄을 가리고 반사광이 겹칩니다'
+      },
+      {
+        id: 'teacher',
+        title: '선생님 표정 확인',
+        x: TEACHER_POS.x, y: 1.48, z: TEACHER_POS.z,
+        standX: 4.0, standZ: 2.75, range: 3.1,
+        adultMsg: '정면 눈맞춤 정상 · 표정 판독 양호',
+        kidMsg: '칠판등 역광과 겹쳐 얼굴이 어둡게 보입니다'
+      },
+      {
+        id: 'switch',
+        title: '조명 스위치 조작',
+        x: 7.9, y: 1.30, z: 3.05,
+        standX: 6.95, standZ: 3.05, range: 2.15,
+        adultMsg: '스위치(130cm)에 손이 바로 닿습니다',
+        kidMsg: '손이 안 닿습니다 (+18cm 부족 · Space 점프 가능)',
+        kidJumpMsg: '점프해서 공중에서 간신히 눌렀습니다!'
+      },
+      {
+        id: 'poster',
+        title: '안내 포스터·문 유리',
+        x: 7.9, y: 1.65, z: 4.05,
+        standX: 6.75, standZ: 3.55, range: 2.55,
+        adultMsg: '포스터 정면 가독 양호 · 복도 유리창 확인 가능',
+        kidMsg: '글씨가 높고 문 유리창 너머가 보이지 않습니다'
+      }
+    ];
+
+    /* ================= 4. 게임 상태 ================= */
+    const state = {
+      started: false,
+      phase: 2, // 시작 기본: 8살 눈높이 (112cm)
+      px: 4.0, pz: 6.45,
+      baseHeight: 1.12,
+      curHeight: 1.12,
+      jumpOff: 0,
+      jumpVel: 0,
+      yaw: 0,
+      pitch: 0.11,
+      targetPitch: 0.11,
+      seated: false,
+      lightsOn: true,
+      bobPhase: 0,
+      soundOn: false,
+      stepTimer: 0,
+      activeChat: null,   // { id, text, until }
+      ambientChat: { id: null, text: '', nextAt: 2200, until: 0 },
+      records: { 1: {}, 2: {} }
+    };
+
+    const keys = {};
+    const codeKeys = {};
+    let audioCtx = null;
+
+    function beep(freq, dur = 0.05, type = 'sine', vol = 0.04) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    /* ================= 5. 3D 카메라 & 렌더링 유틸 ================= */
+    const canvas = document.getElementById('view');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimap');
+    const mctx = miniCanvas.getContext('2d');
+
+    let viewW = 900, viewH = 562;
+    let camCosY = 1, camSinY = 0, camCosP = 1, camSinP = 0, camF = 500;
+    const Z_NEAR = 0.22;
+
+    function resizeView() {
+      const r = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(320, Math.round(r.width));
+      viewH = Math.max(200, Math.round(r.height));
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeView);
+
+    function eyeY() {
+      const walkBob = Math.sin(state.bobPhase) * (state.seated ? 0 : 0.018);
+      return state.curHeight + state.jumpOff + walkBob;
+    }
+
+    function updateCamBasis() {
+      camSinY = Math.sin(state.yaw);
+      camCosY = Math.cos(state.yaw);
+      camSinP = Math.sin(state.pitch);
+      camCosP = Math.cos(state.pitch);
+      camF = (viewH * 0.5) / Math.tan((59 * Math.PI / 180) * 0.5);
+    }
+
+    function toCam(wx, wy, wz) {
+      const dx = wx - state.px;
+      const dy = wy - eyeY();
+      const dz = wz - state.pz;
+      const rx = dx * camCosY + dz * camSinY;
+      const rz = dx * camSinY - dz * camCosY;
+      const cz = rz * camCosP + dy * camSinP;
+      const cy = dy * camCosP - rz * camSinP;
+      return { rx, cy, cz };
+    }
+
+    function projectCam(p) {
+      return {
+        sx: viewW * 0.5 + (p.rx / p.cz) * camF,
+        sy: viewH * 0.5 - (p.cy / p.cz) * camF
+      };
+    }
+
+    function clipPolyNear(pts) {
+      const out = [];
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % n];
+        const aIn = a.cz >= Z_NEAR;
+        const bIn = b.cz >= Z_NEAR;
+        if (aIn && bIn) {
+          out.push(b);
+        } else if (aIn && !bIn) {
+          const t = (Z_NEAR - a.cz) / (b.cz - a.cz);
+          out.push({ rx: lerp(a.rx, b.rx, t), cy: lerp(a.cy, b.cy, t), cz: Z_NEAR });
+        } else if (!aIn && bIn) {
+          const t = (Z_NEAR - a.cz) / (b.cz - a.cz);
+          out.push({ rx: lerp(a.rx, b.rx, t), cy: lerp(a.cy, b.cy, t), cz: Z_NEAR });
+          out.push(b);
+        }
+      }
+      return out;
+    }
+
+    function drawPoly3D(worldPts, fill, stroke = null, lw = 1) {
+      const camPts = worldPts.map(p => toCam(p[0], p[1], p[2]));
+      const clipped = clipPolyNear(camPts);
+      if (clipped.length < 3) return;
+      ctx.beginPath();
+      for (let i = 0; i < clipped.length; i++) {
+        const s = projectCam(clipped[i]);
+        if (i === 0) ctx.moveTo(s.sx, s.sy);
+        else ctx.lineTo(s.sx, s.sy);
+      }
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function drawLine3D(a, b, stroke, lw = 1) {
+      let p1 = toCam(a[0], a[1], a[2]);
+      let p2 = toCam(b[0], b[1], b[2]);
+      if (p1.cz < Z_NEAR && p2.cz < Z_NEAR) return;
+      if (p1.cz < Z_NEAR) {
+        const t = (Z_NEAR - p1.cz) / (p2.cz - p1.cz);
+        p1 = { rx: lerp(p1.rx, p2.rx, t), cy: lerp(p1.cy, p2.cy, t), cz: Z_NEAR };
+      } else if (p2.cz < Z_NEAR) {
+        const t = (Z_NEAR - p2.cz) / (p1.cz - p2.cz);
+        p2 = { rx: lerp(p2.rx, p1.rx, t), cy: lerp(p2.cy, p1.cy, t), cz: Z_NEAR };
+      }
+      const s1 = projectCam(p1), s2 = projectCam(p2);
+      ctx.beginPath();
+      ctx.moveTo(s1.sx, s1.sy);
+      ctx.lineTo(s2.sx, s2.sy);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+
+    function drawVerticalTex(tex, x0, z0, x1, z1, yBot, yTop, slices = 22) {
+      const wx = x1 - x0, wz = z1 - z0;
+      const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
+      const nx = -wz, nz = wx;
+      if (nx * (state.px - mx) + nz * (state.pz - mz) <= 0) return;
+
+      const tw = tex.width, th = tex.height;
+      for (let i = 0; i < slices; i++) {
+        const u0 = i / slices;
+        const u1 = (i + 1) / slices;
+        const lx = lerp(x0, x1, u0), lz = lerp(z0, z1, u0);
+        const rx = lerp(x0, x1, u1), rz = lerp(z0, z1, u1);
+
+        const tl = toCam(lx, yTop, lz);
+        const tr = toCam(rx, yTop, rz);
+        const bl = toCam(lx, yBot, lz);
+        const br = toCam(rx, yBot, rz);
+        if (tl.cz < Z_NEAR || tr.cz < Z_NEAR || bl.cz < Z_NEAR || br.cz < Z_NEAR) continue;
+
+        const stl = projectCam(tl), str = projectCam(tr), sbl = projectCam(bl);
+        if (str.sx < -80 || stl.sx > viewW + 80) continue;
+        if (str.sx <= stl.sx + 0.05) continue;
+
+        const su = u0 * tw;
+        const sw = (u1 - u0) * tw;
+        const a = (str.sx - stl.sx) / sw;
+        const b = (str.sy - stl.sy) / sw;
+        const c = (sbl.sx - stl.sx) / th;
+        const d = (sbl.sy - stl.sy) / th;
+        if (Math.abs(a * d - b * c) < 1e-4) continue;
+
+        ctx.save();
+        ctx.transform(a, b, c, d, stl.sx, stl.sy);
+        ctx.drawImage(tex, su, 0, sw, th, 0, 0, sw + 0.75, th);
+        ctx.restore();
+      }
+    }
+
+    function pushBox(list, x0, y0, z0, x1, y1, z1, col, stroke = null) {
+      const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, cz = (z0 + z1) * 0.5;
+      const ey = eyeY();
+      const distSq = (cx - state.px) ** 2 + (cy - ey) ** 2 + (cz - state.pz) ** 2;
+      const faces = [];
+
+      if (ey > y1) faces.push({ pts: [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], f: col.top });
+      if (ey < y0) faces.push({ pts: [[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[x0,y0,z0]], f: col.bot || col.front });
+      if (state.pz > z1) faces.push({ pts: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], f: col.front });
+      if (state.pz < z0) faces.push({ pts: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], f: col.back || col.front });
+      if (state.px < x0) faces.push({ pts: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], f: col.side });
+      if (state.px > x1) faces.push({ pts: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], f: col.side });
+      if (!faces.length) return;
+
+      list.push({
+        distSq,
+        draw: () => faces.forEach(fc => drawPoly3D(fc.pts, fc.f, stroke, 0.8))
+      });
+    }
+
+    function computeBacklightOnTeacher() {
+      if (!state.lightsOn) return 0.08;
+      const dist = Math.hypot(TEACHER_POS.x - state.px, TEACHER_POS.z - state.pz);
+      const lowFactor = clamp((1.65 - eyeY()) / (1.65 - 0.88), 0, 1);
+      const frontAlign = state.pz > 1.35 ? clamp(1 - Math.abs(state.px - TEACHER_POS.x) / 3.8, 0.25, 1) : 0.1;
+      const prox = clamp(1.3 - (dist - 1.5) * 0.15, 0.45, 1.0);
+      return clamp(0.05 + lowFactor * 0.86 * frontAlign * prox, 0.04, 0.94);
+    }
+
+    function drawSpeechBubble(sx, sy, name, text) {
+      ctx.save();
+      ctx.font = '700 11.5px "Pretendard", "Malgun Gothic", sans-serif';
+      const label = `${name}: ${text}`;
+      const padX = 10;
+      const bw = ctx.measureText(label).width + padX * 2;
+      const bh = 25;
+      const bx = clamp(sx - bw * 0.5, 10, viewW - bw - 10);
+      const by = clamp(sy - bh - 12, 16, viewH - 60);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.4;
+      roundRectPath(ctx, bx, by, bw, bh, 9);
+      ctx.fill(); ctx.stroke();
+
+      // 말풍선 꼬리
+      const tx = clamp(sx, bx + 12, bx + bw - 12);
+      ctx.beginPath();
+      ctx.moveTo(tx - 5, by + bh - 1);
+      ctx.lineTo(tx, by + bh + 6);
+      ctx.lineTo(tx + 5, by + bh - 1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(label, bx + padX, by + 16.5);
+      ctx.restore();
+    }
+
+    /* ================= 6. 메인 교실 렌더링 ================= */
+    function renderScene(now) {
+      updateCamBasis();
+      const l = state.lightsOn;
+      const lowT = clamp((1.65 - eyeY()) / (1.65 - 0.88), 0, 1);
+
+      const skyCol = l ? '#c8e4ff' : '#9fb8d1';
+      const ceilCol = l ? '#f2f5f9' : '#c3ccd6';
+      const wallFrontCol = l ? '#eae4d6' : '#bfc4cc';
+      const wallSideCol = l ? '#ded7c8' : '#b2b8c2';
+      const wallBackCol = l ? '#e3dccb' : '#b6bcc6';
+      const floorCol = l ? '#c7ac87' : '#8d806d';
+
+      ctx.fillStyle = '#18212b';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // 교실 6면
+      drawPoly3D([[0,0,0],[ROOM_W,0,0],[ROOM_W,0,ROOM_D],[0,0,ROOM_D]], floorCol);
+      drawPoly3D([[0,ROOM_H,ROOM_D],[ROOM_W,ROOM_H,ROOM_D],[ROOM_W,ROOM_H,0],[0,ROOM_H,0]], ceilCol);
+      drawPoly3D([[0,0,0],[ROOM_W,0,0],[ROOM_W,ROOM_H,0],[0,ROOM_H,0]], wallFrontCol);
+      drawPoly3D([[ROOM_W,0,ROOM_D],[0,0,ROOM_D],[0,ROOM_H,ROOM_D],[ROOM_W,ROOM_H,ROOM_D]], wallBackCol);
+      drawPoly3D([[0,0,ROOM_D],[0,0,0],[0,ROOM_H,0],[0,ROOM_H,ROOM_D]], wallSideCol);
+      drawPoly3D([[ROOM_W,0,0],[ROOM_W,0,ROOM_D],[ROOM_W,ROOM_H,ROOM_D],[ROOM_W,ROOM_H,0]], wallSideCol);
+
+      // 걸레받이
+      drawPoly3D([[0,0,0.01],[ROOM_W,0,0.01],[ROOM_W,0.1,0.01],[0,0.1,0.01]], '#64748b');
+      drawPoly3D([[7.99,0,0],[7.99,0,ROOM_D],[7.99,0.1,ROOM_D],[7.99,0.1,0]], '#596778');
+      drawPoly3D([[0.01,0,ROOM_D],[0.01,0,0],[0.01,0.1,0],[0.01,0.1,ROOM_D]], '#596778');
+
+      // 마루선
+      for (let x = 0.8; x < ROOM_W; x += 0.8) {
+        drawLine3D([x, 0.004, 0], [x, 0.004, ROOM_D], 'rgba(92, 66, 38, 0.22)', 1);
+      }
+      for (let z = 1.0; z < ROOM_D; z += 1.0) {
+        drawLine3D([0, 0.004, z], [ROOM_W, 0.004, z], 'rgba(92, 66, 38, 0.14)', 1);
+      }
+
+      // 천장 텍스 & 형광등
+      for (let z = 1.6; z < ROOM_D; z += 1.6) {
+        drawLine3D([0, ROOM_H - 0.005, z], [ROOM_W, ROOM_H - 0.005, z], 'rgba(130, 145, 165, 0.25)', 1);
+      }
+      [1.55, 3.95, 6.25].forEach(lz => {
+        drawPoly3D([[2.15, 2.785, lz - 0.12], [5.85, 2.785, lz - 0.12], [5.85, 2.785, lz + 0.12], [2.15, 2.785, lz + 0.12]], l ? '#ffffff' : '#94a3b8', '#cbd5e1', 0.8);
+        if (l) {
+          drawPoly3D([[1.95, 2.78, lz - 0.26], [6.05, 2.78, lz - 0.26], [6.05, 2.78, lz + 0.26], [1.95, 2.78, lz + 0.26]], 'rgba(255,255,255,0.22)');
+        }
+      });
+
+      // 왼쪽 창문
+      [[1.1, 3.35], [4.35, 6.55]].forEach(([z0, z1]) => {
+        drawPoly3D([[0.02, 0.96, z1], [0.02, 0.96, z0], [0.02, 2.38, z0], [0.02, 2.38, z1]], skyCol, '#cbd5e1', 3);
+        drawPoly3D([[0.03, 0.96, z1], [0.03, 0.96, z0], [0.03, 1.38, z0], [0.03, 1.32, z1]], '#93b98e');
+        const mid = (z0 + z1) * 0.5;
+        drawLine3D([0.03, 0.96, mid], [0.03, 2.38, mid], '#e2e8f0', 3.5);
+        drawLine3D([0.03, 1.68, z0], [0.03, 1.68, z1], '#e2e8f0', 3);
+      });
+
+      // 앞벽: 칠판 + 분필받침 + 난반사
+      drawVerticalTex(TEX.board, 2.0, 0.03, 6.0, 0.03, 0.85, 2.10, 28);
+      drawPoly3D([[1.96,0.82,0.14],[6.04,0.82,0.14],[6.04,0.87,0.14],[1.96,0.87,0.14]], '#8c6b47');
+      drawPoly3D([[1.96,0.87,0.02],[6.04,0.87,0.02],[6.04,0.87,0.14],[1.96,0.87,0.14]], '#b69067');
+      if (l && lowT > 0.14) {
+        const glareOp = clamp((lowT - 0.12) * 0.62, 0, 0.56);
+        drawPoly3D([[2.35, 1.24, 0.04], [5.45, 1.24, 0.04], [5.85, 2.02, 0.04], [2.85, 2.02, 0.04]], `rgba(255,255,255,${glareOp})`);
+      }
+
+      // 시계
+      const clkP = toCam(4.0, 2.43, 0.04);
+      if (clkP.cz > Z_NEAR) {
+        const cs = projectCam(clkP);
+        const cr = (0.19 / clkP.cz) * camF;
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = Math.max(1.5, cr * 0.14);
+        ctx.beginPath(); ctx.arc(cs.sx, cs.sy, cr, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1, cr * 0.1);
+        ctx.beginPath(); ctx.moveTo(cs.sx, cs.sy); ctx.lineTo(cs.sx, cs.sy - cr * 0.58); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cs.sx, cs.sy); ctx.lineTo(cs.sx + cr * 0.44, cs.sy - cr * 0.16); ctx.stroke();
+      }
+
+      // 태극기
+      drawPoly3D([[0.95, 2.18, 0.03], [1.65, 2.18, 0.03], [1.65, 2.60, 0.03], [0.95, 2.60, 0.03]], '#ffffff', '#cbd5e1', 1);
+      const tgk = toCam(1.30, 2.39, 0.035);
+      if (tgk.cz > Z_NEAR) {
+        const ts = projectCam(tgk);
+        const tr = (0.1 / tgk.cz) * camF;
+        ctx.fillStyle = '#cd2e3a'; ctx.beginPath(); ctx.arc(ts.sx, ts.sy, tr, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#0047a0'; ctx.beginPath(); ctx.arc(ts.sx, ts.sy, tr, 0, Math.PI); ctx.fill();
+      }
+
+      // 칠판등
+      drawPoly3D([[2.15, 2.21, 0.03], [5.85, 2.21, 0.03], [5.85, 2.28, 0.24], [2.15, 2.28, 0.24]], '#d6dde6', '#94a3b8', 0.8);
+      drawPoly3D([[2.20, 2.205, 0.10], [5.80, 2.205, 0.10], [5.80, 2.205, 0.22], [2.20, 2.205, 0.22]], l ? '#ffffff' : '#94a3b8');
+
+      // 학급 푯말
+      drawPoly3D([[6.30, 2.22, 0.03], [7.22, 2.22, 0.03], [7.22, 2.52, 0.03], [6.30, 2.52, 0.03]], '#fef3c7', '#d97706', 1.5);
+      const clsP = toCam(6.76, 2.37, 0.04);
+      if (clsP.cz > Z_NEAR) {
+        const sp = projectCam(clsP);
+        ctx.fillStyle = '#92400e';
+        ctx.font = `900 ${Math.max(8, Math.round((0.12 / clsP.cz) * camF))}px "Malgun Gothic", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('1학년 2반', sp.sx, sp.sy + 3);
+        ctx.textAlign = 'left';
+      }
+
+      // 오른쪽 벽: 문 + 레일 + 스위치 + 포스터
+      drawVerticalTex(TEX.door, 7.97, 1.55, 7.97, 2.65, 0.0, 2.10, 14);
+      drawPoly3D([[7.92, 0, 1.48], [7.92, 0, 2.72], [7.92, 0.06, 2.72], [7.92, 0.06, 1.48]], '#1e293b');
+      drawPoly3D([[7.96, 1.22, 2.97], [7.96, 1.22, 3.13], [7.96, 1.38, 3.13], [7.96, 1.38, 2.97]], '#f8fafc', '#64748b', 1.2);
+      drawPoly3D([[7.95, 1.27, 3.00], [7.95, 1.27, 3.10], [7.95, 1.33, 3.10], [7.95, 1.33, 3.00]], state.lightsOn ? '#fde047' : '#475569');
+      drawVerticalTex(TEX.poster, 7.97, 3.55, 7.97, 4.55, 1.35, 2.02, 16);
+      if (l && lowT > 0.25) {
+        drawPoly3D([[7.96, 1.65, 3.60], [7.96, 1.65, 4.50], [7.96, 2.00, 4.50], [7.96, 2.00, 3.60]], `rgba(255,255,255,${(lowT - 0.22) * 0.42})`);
+      }
+
+      // 뒷벽 작품 게시판
+      drawVerticalTex(TEX.bulletin, 5.9, 7.97, 2.1, 7.97, 1.38, 2.22, 16);
+
+      // 미션 바닥 표시
+      const pulse = 0.55 + Math.sin(now * 0.004) * 0.25;
+      MISSIONS.forEach(m => {
+        if (state.records[state.phase][m.id]) return;
+        const bx = m.id === 'switch' ? 7.38 : m.id === 'poster' ? 7.32 : m.standX;
+        const bz = m.id === 'teacher' ? 1.55 : m.id === 'board' ? 2.55 : m.z;
+        const ringCol = state.phase === 1 ? `rgba(16,185,129,${pulse})` : `rgba(245,158,11,${pulse})`;
+        drawPoly3D([
+          [bx - 0.24, 0.015, bz - 0.24], [bx + 0.24, 0.015, bz - 0.24],
+          [bx + 0.24, 0.015, bz + 0.24], [bx - 0.24, 0.015, bz + 0.24]
+        ], ringCol, '#ffffff', 1.4);
+      });
+
+      // 바닥 그림자
+      const drawFloorShadow = (x0, z0, x1, z1) => {
+        drawPoly3D([[x0,0.006,z0],[x1,0.006,z0],[x1,0.006,z1],[x0,0.006,z1]], 'rgba(20, 16, 12, 0.16)');
+      };
+      drawFloorShadow(PODIUM.x0 - 0.04, PODIUM.z0 - 0.04, PODIUM.x1 + 0.08, PODIUM.z1 + 0.06);
+      DESKS.forEach(d => drawFloorShadow(d.cx - 0.42, d.cz - 0.28, d.cx + 0.42, d.cz + 0.65));
+
+      // 정렬 대상 오브젝트 리스트
+      const drawList = [];
+
+      // 교탁 (108cm)
+      const podCol = {
+        top: l ? '#bf8b5a' : '#856547',
+        front: l ? '#8c5a34' : '#5e3d24',
+        back: l ? '#7e502d' : '#53351f',
+        side: l ? '#724727' : '#4a2f1a'
+      };
+      pushBox(drawList, PODIUM.x0, 0, PODIUM.z0, PODIUM.x1, PODIUM.h, PODIUM.z1, podCol, 'rgba(35,20,10,0.45)');
+      pushBox(drawList, PODIUM.x0 + 0.14, PODIUM.h, PODIUM.z0 + 0.15, PODIUM.x0 + 0.42, PODIUM.h + 0.045, PODIUM.z0 + 0.38,
+        { top: '#e2e8f0', front: '#94a3b8', side: '#64748b' });
+      pushBox(drawList, PODIUM.x1 - 0.42, PODIUM.h, PODIUM.z0 + 0.18, PODIUM.x1 - 0.14, PODIUM.h + 0.055, PODIUM.z0 + 0.40,
+        { top: '#3b82f6', front: '#1d4ed8', side: '#1e40af' });
+
+      // 뒤 사물함 / 쓰레기통
+      pushBox(drawList, 1.0, 0, 7.46, 7.0, 1.08, 7.99,
+        { top: l ? '#cbd5e1' : '#8d99a8', front: l ? '#e2e8f0' : '#a2aebd', side: '#94a3b8' }, 'rgba(51,65,85,0.4)');
+      pushBox(drawList, 7.36, 0, 7.34, 7.76, 0.56, 7.74,
+        { top: '#38bdf8', front: '#0284c7', side: '#0369a1' }, 'rgba(12,74,110,0.5)');
+
+      // 책상 · 의자 · 책가방 · 앉은 친구 5명
+      const dTop = l ? '#d7b58a' : '#9c8669';
+      const dSide = l ? '#b08b60' : '#7a674f';
+      const legCol = l ? '#475569' : '#334155';
+      const ey = eyeY();
+
+      DESKS.forEach(d => {
+        const x0 = d.cx - 0.38, x1 = d.cx + 0.38, z0 = d.cz - 0.25, z1 = d.cz + 0.25;
+        // 상판 (0.62m) & 수납 & 다리
+        pushBox(drawList, x0, 0.57, z0, x1, 0.62, z1, { top: dTop, front: dSide, side: dSide, bot: '#6e563a' }, 'rgba(50,35,20,0.32)');
+        pushBox(drawList, x0 + 0.04, 0.44, z0 + 0.04, x1 - 0.04, 0.57, z1 - 0.04, { top: '#64748b', front: '#526072', side: '#475569' });
+        pushBox(drawList, x0 + 0.04, 0, z0 + 0.04, x0 + 0.09, 0.44, z0 + 0.09, { top: legCol, front: legCol, side: legCol });
+        pushBox(drawList, x1 - 0.09, 0, z0 + 0.04, x1 - 0.04, 0.44, z0 + 0.09, { top: legCol, front: legCol, side: legCol });
+        pushBox(drawList, x0 + 0.04, 0, z1 - 0.09, x0 + 0.09, 0.44, z1 - 0.04, { top: legCol, front: legCol, side: legCol });
+        pushBox(drawList, x1 - 0.09, 0, z1 - 0.09, x1 - 0.04, 0.44, z1 - 0.04, { top: legCol, front: legCol, side: legCol });
+
+        // 의자 좌판 & 등받이
+        const seatCol = d.seat ? '#38bdf8' : (l ? '#b6926a' : '#856e53');
+        pushBox(drawList, d.cx - 0.19, 0.34, z1 + 0.06, d.cx + 0.19, 0.38, z1 + 0.40,
+          { top: seatCol, front: dSide, side: dSide }, 'rgba(40,30,15,0.28)');
+        pushBox(drawList, d.cx - 0.19, 0.38, z1 + 0.35, d.cx + 0.19, 0.68, z1 + 0.40,
+          { top: seatCol, front: seatCol, side: dSide }, 'rgba(40,30,15,0.28)');
+
+        // 책상 위 공책/지우개
+        if (d.seat) {
+          pushBox(drawList, d.cx - 0.16, 0.62, d.cz - 0.14, d.cx + 0.08, 0.64, d.cz + 0.08,
+            { top: '#fef9c3', front: '#fde047', side: '#eab308' });
+          pushBox(drawList, d.cx + 0.15, 0.62, d.cz - 0.06, d.cx + 0.25, 0.65, d.cz + 0.04,
+            { top: '#e2e8f0', front: '#2563eb', side: '#94a3b8' });
+        } else if (d.kid) {
+          const k = d.kid;
+          // 책상 위 알림장 & 필통
+          pushBox(drawList, d.cx - 0.18, 0.62, d.cz - 0.08, d.cx + 0.06, 0.64, d.cz + 0.12,
+            { top: '#f8fafc', front: '#cbd5e1', side: '#94a3b8' });
+          pushBox(drawList, d.cx + 0.12, 0.62, d.cz - 0.12, d.cx + 0.26, 0.65, d.cz - 0.02,
+            { top: k.accent, front: k.bag, side: k.bag });
+
+          // 의자 뒤에 걸린 초등 책가방
+          pushBox(drawList, d.cx - 0.15, 0.30, z1 + 0.40, d.cx + 0.15, 0.64, z1 + 0.49,
+            { top: k.bag, front: k.bag, back: k.bag, side: k.bag }, 'rgba(15,23,42,0.35)');
+
+          // 앉은 친구 스프라이트 (앞/뒤 자동 전환 + 미세 숨쉬기)
+          const kDistSq = (k.cx - state.px) ** 2 + (0.72 - ey) ** 2 + (k.z - state.pz) ** 2;
+          drawList.push({
+            distSq: kDistSq,
+            draw: () => {
+              const bob = Math.sin(now * 0.0024 + k.seed) * 0.011;
+              const botC = toCam(k.cx, 0.0, k.z);
+              const topC = toCam(k.cx, k.h + bob, k.z);
+              if (botC.cz < Z_NEAR || topC.cz < Z_NEAR) return;
+              const sBot = projectCam(botC);
+              const sTop = projectCam(topC);
+              const sh = Math.abs(sBot.sy - sTop.sy);
+              if (sh > viewH * 2.4) return;
+              const sw = sh * (200 / 280);
+              const cx = sTop.sx;
+              const isBack = state.pz >= k.z;
+              const sprite = isBack ? k.sprites.back : k.sprites.front;
+
+              ctx.save();
+              if (!state.lightsOn) ctx.filter = 'brightness(0.8)';
+              ctx.drawImage(sprite, cx - sw * 0.5, sTop.sy, sw, sh);
+              ctx.restore();
+            }
+          });
+        }
+      });
+
+      // 선생님 스프라이트 (역광 실루엣 처리)
+      const tDistSq = (TEACHER_POS.x - state.px) ** 2 + (1.0 - ey) ** 2 + (TEACHER_POS.z - state.pz) ** 2;
+      drawList.push({
+        distSq: tDistSq,
+        draw: () => {
+          const botC = toCam(TEACHER_POS.x, 0.0, TEACHER_POS.z);
+          const topC = toCam(TEACHER_POS.x, TEACHER_POS.h, TEACHER_POS.z);
+          if (topC.cz < 0.14 || botC.cz < 0.14) return;
+          const sBot = projectCam(botC);
+          const sTop = projectCam(topC);
+          const sh = Math.abs(sBot.sy - sTop.sy);
+          const sw = sh * 0.5;
+          const cx = sTop.sx;
+          const glare = computeBacklightOnTeacher();
+
+          if (glare > 0.22) {
+            const hx = cx, hy = sTop.sy + sh * 0.16;
+            const gr = ctx.createRadialGradient(hx, hy, sw * 0.1, hx, hy, sw * 1.15);
+            gr.addColorStop(0, `rgba(255,255,255,${glare * 0.9})`);
+            gr.addColorStop(0.45, `rgba(235,246,255,${glare * 0.48})`);
+            gr.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = gr;
+            ctx.beginPath(); ctx.arc(hx, hy, sw * 1.15, 0, 7); ctx.fill();
+          }
+
+          ctx.save();
+          if (glare > 0.25) {
+            const bri = Math.max(0.18, 1 - glare * 0.92);
+            ctx.filter = `brightness(${bri.toFixed(2)}) contrast(${(1 + glare * 0.35).toFixed(2)})`;
+          }
+          ctx.drawImage(TEX.teacher, cx - sw * 0.5, sTop.sy, sw, sh);
+          ctx.restore();
+        }
+      });
+
+      drawList.sort((a, b) => b.distSq - a.distSq);
+      drawList.forEach(item => item.draw());
+
+      // 월드 고정 미션 핀
+      MISSIONS.forEach((m, idx) => {
+        const p = toCam(m.x, m.y + 0.36, m.z);
+        if (p.cz < 0.35) return;
+        const s = projectCam(p);
+        if (s.sx < 20 || s.sx > viewW - 20 || s.sy < 15 || s.sy > viewH - 15) return;
+        const rec = state.records[state.phase][m.id];
+        const col = rec ? (rec.ok ? '#10b981' : '#ef4444') : (state.phase === 1 ? '#38bdf8' : '#f59e0b');
+        ctx.fillStyle = 'rgba(10,14,22,0.82)';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        roundRectPath(ctx, s.sx - 11, s.sy - 11, 22, 22, 11);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = rec ? '#fff' : col;
+        ctx.font = '900 11px "Pretendard", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(rec ? (rec.ok ? '✓' : '!') : String(idx + 1), s.sx, s.sy + 4);
+        ctx.textAlign = 'left';
+      });
+
+      // 친구 말풍선 (대화 중이거나, 가끔 자연스럽게 1명씩 뜸)
+      if (state.started) {
+        if (now >= state.ambientChat.nextAt) {
+          const visible = CLASSMATES.filter(k => {
+            const p = toCam(k.cx, k.h + 0.14, k.z);
+            if (p.cz < 0.6 || p.cz > 5.8) return false;
+            const s = projectCam(p);
+            return s.sx > 50 && s.sx < viewW - 50 && s.sy > 40 && s.sy < viewH - 50;
+          });
+          if (visible.length) {
+            const pick = visible[Math.floor(Math.random() * visible.length)];
+            const pool = state.phase === 1 ? pick.teacherLines : pick.kidLines;
+            state.ambientChat = {
+              id: pick.id,
+              text: pool[Math.floor(Math.random() * pool.length)],
+              until: now + 3400,
+              nextAt: now + 5400
+            };
+          } else {
+            state.ambientChat.nextAt = now + 2200;
+          }
+        }
+
+        let showChat = null;
+        if (state.activeChat && now < state.activeChat.until) {
+          showChat = state.activeChat;
+        } else if (state.ambientChat.id && now < state.ambientChat.until) {
+          showChat = state.ambientChat;
+        }
+        if (showChat) {
+          const k = CLASSMATES.find(x => x.id === showChat.id);
+          if (k) {
+            const p = toCam(k.cx, k.h + 0.12, k.z);
+            if (p.cz >= 0.48) {
+              const s = projectCam(p);
+              if (s.sx > -20 && s.sx < viewW + 20 && s.sy > 0 && s.sy < viewH) {
+                drawSpeechBubble(s.sx, s.sy, k.name, showChat.text);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    /* ================= 7. 미니맵 ================= */
+    function renderMinimap() {
+      const S = 160 / ROOM_W;
+      mctx.clearRect(0, 0, 160, 160);
+      mctx.fillStyle = '#0d141f';
+      mctx.fillRect(0, 0, 160, 160);
+
+      mctx.fillStyle = '#10b981'; mctx.fillRect(2 * S, 0, 4 * S, 4);
+      mctx.fillStyle = '#d97706'; mctx.fillRect(156, 1.55 * S, 4, 1.1 * S);
+      mctx.fillStyle = '#facc15'; mctx.fillRect(154, 2.97 * S, 6, 0.16 * S);
+      mctx.fillStyle = '#fb923c'; mctx.fillRect(155, 3.55 * S, 5, 1.0 * S);
+
+      mctx.fillStyle = '#78502e';
+      mctx.fillRect(PODIUM.x0 * S, PODIUM.z0 * S, (PODIUM.x1 - PODIUM.x0) * S, (PODIUM.z1 - PODIUM.z0) * S);
+      mctx.fillStyle = '#475569';
+      mctx.fillRect(1.0 * S, 7.46 * S, 6.0 * S, 0.54 * S);
+      DESKS.forEach(d => {
+        mctx.fillStyle = d.seat ? '#38bdf8' : '#64748b';
+        mctx.fillRect((d.cx - 0.38) * S, (d.cz - 0.25) * S, 0.76 * S, 0.5 * S);
+      });
+
+      // 친구 5명 위치
+      CLASSMATES.forEach(k => {
+        mctx.fillStyle = k.outfit;
+        mctx.beginPath(); mctx.arc(k.cx * S, k.z * S, 4, 0, 7); mctx.fill();
+      });
+
+      // 선생님
+      mctx.fillStyle = '#ffffff';
+      mctx.beginPath(); mctx.arc(TEACHER_POS.x * S, TEACHER_POS.z * S, 4.5, 0, 7); mctx.fill();
+      mctx.strokeStyle = '#f43f5e';
+      mctx.lineWidth = 1.4;
+      mctx.stroke();
+
+      // 미션 핀
+      MISSIONS.forEach((m, i) => {
+        const rec = state.records[state.phase][m.id];
+        mctx.fillStyle = rec ? (rec.ok ? '#10b981' : '#ef4444') : (state.phase === 1 ? '#38bdf8' : '#f59e0b');
+        const mx = clamp(m.x * S, 7, 153), mz = clamp(m.z * S, 7, 153);
+        mctx.beginPath(); mctx.arc(mx, mz, 5.2, 0, 7); mctx.fill();
+        mctx.fillStyle = '#071018';
+        mctx.font = 'bold 8px sans-serif';
+        mctx.textAlign = 'center';
+        mctx.fillText(String(i + 1), mx, mz + 3);
+      });
+
+      // 플레이어 시야 부채꼴
+      const px = state.px * S, pz = state.pz * S;
+      mctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+      mctx.beginPath();
+      mctx.moveTo(px, pz);
+      for (let a = -0.52; a <= 0.52; a += 0.13) {
+        const ang = state.yaw + a;
+        mctx.lineTo(px + Math.sin(ang) * 26, pz - Math.cos(ang) * 26);
+      }
+      mctx.closePath(); mctx.fill();
+
+      mctx.fillStyle = '#ffffff';
+      mctx.beginPath(); mctx.arc(px, pz, 4, 0, 7); mctx.fill();
+    }
+
+    /* ================= 8. 이동 · 충돌 · 상호작용 ================= */
+    function resolveCollisions(nx, nz) {
+      const r = 0.22;
+      let x = clamp(nx, 0.42, ROOM_W - 0.42);
+      let z = clamp(nz, 0.42, ROOM_D - 0.42);
+      for (const b of COLLIDERS) {
+        const cx = clamp(x, b.x0, b.x1);
+        const cz = clamp(z, b.z0, b.z1);
+        const dx = x - cx, dz = z - cz;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < r * r) {
+          const d = Math.sqrt(dSq);
+          if (d > 0.0001) {
+            x += (dx / d) * (r - d);
+            z += (dz / d) * (r - d);
+          } else {
+            z = b.z1 + r;
+          }
+        }
+      }
+      return { x, z };
+    }
+
+    function getActivePrompt() {
+      // 1) 미션 확인
+      let bestM = null, bestMD = 99;
+      for (const m of MISSIONS) {
+        const d = Math.hypot(m.x - state.px, m.z - state.pz);
+        if (d <= m.range && d < bestMD) {
+          const angTo = Math.atan2(m.x - state.px, -(m.z - state.pz));
+          let diff = angTo - state.yaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) < 1.35 || d < 1.35) {
+            bestM = m; bestMD = d;
+          }
+        }
+      }
+      if (bestM) return { type: 'mission', mission: bestM };
+
+      // 2) 내 책상 앉기
+      const dSeat = Math.hypot(4.0 - state.px, 3.88 - state.pz);
+      if (dSeat < 1.15) return { type: 'seat' };
+
+      // 3) 친구 말 걸기
+      let bestK = null, bestKD = 99;
+      for (const k of CLASSMATES) {
+        const d = Math.hypot(k.cx - state.px, k.z - state.pz);
+        if (d < 1.95 && d < bestKD) {
+          bestK = k; bestKD = d;
+        }
+      }
+      if (bestK) return { type: 'friend', kid: bestK };
+      return null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, cls = '', ms = 2700) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast show ${cls}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, ms);
+    }
+
+    function triggerInteract() {
+      if (!state.started) return;
+      const p = getActivePrompt();
+      if (!p) return;
+
+      if (p.type === 'seat') {
+        toggleSit();
+        return;
+      }
+
+      if (p.type === 'friend') {
+        const k = p.kid;
+        const pool = state.phase === 1 ? k.teacherLines : k.kidLines;
+        const text = pool[k.lineIdx % pool.length];
+        k.lineIdx++;
+        state.activeChat = { id: k.id, text, until: performance.now() + 3600 };
+        beep(660, 0.05, 'sine', 0.04);
+        return;
+      }
+
+      const m = p.mission;
+      const hCm = Math.round((state.curHeight + state.jumpOff) * 100);
+      const isKid = state.phase === 2 || state.baseHeight <= 1.25;
+
+      if (m.id === 'switch') {
+        if (hCm >= 127) {
+          state.lightsOn = !state.lightsOn;
+          beep(state.lightsOn ? 560 : 320, 0.06, 'triangle', 0.06);
+          const jumpUsed = state.baseHeight < 1.25;
+          const note = jumpUsed ? m.kidJumpMsg : `${m.adultMsg} (${state.lightsOn ? '점등' : '소등'})`;
+          recordMission(m, note, !jumpUsed, hCm);
+          showToast(jumpUsed ? m.kidJumpMsg : `조명 ${state.lightsOn ? '켜짐' : '꺼짐'} 확인`, jumpUsed ? '' : 'good');
+        } else {
+          beep(160, 0.14, 'sawtooth', 0.04);
+          recordMission(m, m.kidMsg, false, hCm);
+          showToast(`손이 닿지 않습니다 (+${130 - hCm}cm 부족) · Space로 점프해 보세요`, 'bad', 3200);
+        }
+        return;
+      }
+
+      if (!isKid) {
+        beep(587, 0.08, 'sine', 0.05);
+        recordMission(m, m.adultMsg, true, hCm);
+        showToast(`✓ ${m.title}: ${m.adultMsg}`, 'good');
+      } else {
+        beep(220, 0.12, 'triangle', 0.05);
+        recordMission(m, m.kidMsg, false, hCm);
+        showToast(`! ${m.title}: ${m.kidMsg}`, 'bad', 3200);
+      }
+    }
+
+    function recordMission(m, note, ok, heightCm) {
+      state.records[state.phase][m.id] = { note, ok, heightCm };
+      updateSidebarUI();
+
+      const doneCount = Object.keys(state.records[state.phase]).length;
+      if (doneCount === MISSIONS.length) {
+        setTimeout(() => {
+          if (state.phase === 2) {
+            showToast('4곳 모두 봤어요! 이제 오른쪽 버튼(또는 1번 키)으로 교사 시선(165cm)과 비교해 보세요.', 'good', 4200);
+          } else {
+            showToast('4곳 모두 봤어요! 이제 오른쪽 버튼(또는 2번 키)으로 8살 시선(112cm)과 비교해 보세요.', 'good', 4200);
+          }
+        }, 700);
+      }
+    }
+
+    function setHeightMode(cm) {
+      state.baseHeight = cm / 100;
+      state.seated = (cm === 88);
+      if (cm === 165) {
+        state.phase = 1;
+        state.targetPitch = -0.04;
+      } else {
+        state.phase = 2;
+        state.targetPitch = cm === 88 ? 0.17 : 0.11;
+      }
+      beep(lerp(220, 440, (cm - 88) / 77), 0.04, 'sine', 0.03);
+      updateSidebarUI();
+    }
+
+    function togglePhase() {
+      if (state.phase === 2) {
+        setHeightMode(165);
+        showToast('교사 눈높이(165cm)로 전환되었습니다.', 'good', 2400);
+      } else {
+        setHeightMode(112);
+        showToast('8살 눈높이(112cm)로 전환되었습니다.', '', 2400);
+      }
+    }
+
+    function toggleSit() {
+      if (state.seated) {
+        state.seated = false;
+        state.baseHeight = state.phase === 1 ? 1.65 : 1.12;
+        state.targetPitch = state.phase === 1 ? -0.04 : 0.11;
+        showToast('자리에서 일어났습니다.', '', 1800);
+      } else {
+        state.seated = true;
+        state.phase = 2;
+        state.baseHeight = 0.88;
+        state.targetPitch = 0.18;
+        state.px = 4.0;
+        state.pz = 3.88;
+        state.yaw = 0;
+        showToast('내 책상에 앉았습니다 (88cm). 옆에 민서랑 도윤이가 보여요.', '', 2800);
+      }
+      updateSidebarUI();
+    }
+
+    function doJump() {
+      if (state.jumpOff > 0.01) return;
+      if (state.seated) toggleSit();
+      state.jumpVel = state.baseHeight < 1.3 ? 2.24 : 1.8;
+      beep(240, 0.06, 'sine', 0.04);
+    }
+
+    /* ================= 9. UI 업데이트 ================= */
+    const missionListEl = document.getElementById('mission-list');
+    const promptWrap = document.getElementById('prompt-wrap');
+    const hudChip = document.getElementById('hud-chip');
+    const logBox = document.getElementById('log-box');
+
+    function updateSidebarUI() {
+      const cm = Math.round(state.baseHeight * 100);
+      document.getElementById('h-val').innerHTML = `${cm}<span>cm</span>`;
+      const roleEl = document.getElementById('h-role');
+      roleEl.textContent = cm >= 150 ? '교사 평균' : cm >= 100 ? '8살 서기' : '8살 착석';
+      roleEl.className = cm >= 150 ? 'h-role adult' : 'h-role';
+
+      document.querySelectorAll('.h-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.h) === cm);
+      });
+
+      const pill = document.getElementById('phase-pill');
+      const dot = document.getElementById('hdr-dot');
+      const swBtn = document.getElementById('phase-switch-btn');
+      if (state.phase === 1) {
+        pill.textContent = '교사 눈높이 (165cm)';
+        pill.className = 'phase-pill';
+        dot.style.background = '#10b981';
+        dot.style.boxShadow = '0 0 8px #10b981';
+        swBtn.textContent = '8살 시선(112cm)으로 바꿔서 보기';
+        swBtn.className = 'cta-btn to-kid';
+      } else {
+        pill.textContent = `8살 눈높이 (${cm}cm)`;
+        pill.className = 'phase-pill kid';
+        dot.style.background = '#f59e0b';
+        dot.style.boxShadow = '0 0 8px #f59e0b';
+        swBtn.textContent = '교사 시선(165cm)으로 바꿔서 보기';
+        swBtn.className = 'cta-btn';
+      }
+
+      const doneCnt = Object.keys(state.records[state.phase]).length;
+      document.getElementById('mission-hdr').textContent = `교실 둘러보기 (${doneCnt} / 4)`;
+
+      missionListEl.innerHTML = MISSIONS.map((m, i) => {
+        const r = state.records[state.phase][m.id];
+        const cls = r ? (r.ok ? 'done' : 'warn-done') : '';
+        const sub = r ? r.note : (m.id === 'switch' ? '오른쪽 벽 (높이 130cm)' : '다가가서 E로 확인');
+        return `
+          <div class="m-item ${cls}" data-mid="${m.id}">
+            <span class="m-num">${r ? (r.ok ? '✓' : '!') : i + 1}</span>
+            <div><strong>${m.title}</strong><span class="m-sub">${sub}</span></div>
+          </div>
+        `;
+      }).join('');
+
+      missionListEl.querySelectorAll('.m-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const m = MISSIONS.find(x => x.id === el.dataset.mid);
+          state.yaw = Math.atan2(m.x - state.px, -(m.z - state.pz));
+          showToast(`시선을 "${m.title}" 쪽으로 돌렸습니다.`, '', 1500);
+        });
+      });
+    }
+
+    function updateLiveHUD() {
+      const hCm = Math.round((state.curHeight + state.jumpOff) * 100);
+      const deg = Math.round(state.pitch * 180 / Math.PI);
+      const sign = deg >= 0 ? '+' : '';
+      hudChip.innerHTML = `H ${hCm}cm · PITCH ${sign}${deg}°<br>조명: ${state.lightsOn ? 'ON' : 'OFF'}`;
+      document.getElementById('pitch-info').textContent = `시선 ${sign}${deg}°`;
+
+      const glare = computeBacklightOnTeacher();
+      const podiumOcc = hCm >= 150 ? 0 : clamp(Math.round((165 - hCm) * 0.62), 0, 48);
+      const switchGap = Math.max(0, 130 - hCm);
+
+      const gCls = glare > 0.6 ? 'c-bad' : glare > 0.3 ? 'c-warn' : 'c-good';
+      const pCls = podiumOcc > 30 ? 'c-bad' : podiumOcc > 10 ? 'c-warn' : 'c-good';
+      const sCls = switchGap > 0 ? 'c-bad' : 'c-good';
+      logBox.innerHTML = `
+        <div><b>backlight</b>: <span class="${gCls}">${glare.toFixed(2)}</span></div>
+        <div><b>desk_occlusion</b>: <span class="${pCls}">${podiumOcc}%</span></div>
+        <div><b>switch_reach</b>: <span class="${sCls}">${switchGap === 0 ? '도달 가능' : `+${switchGap}cm 부족`}</span></div>
+        <div><b>pos</b>: (${state.px.toFixed(1)}m, ${state.pz.toFixed(1)}m)</div>
+      `;
+
+      const pr = getActivePrompt();
+      const touchAct = document.getElementById('touch-act');
+      if (!pr) {
+        promptWrap.innerHTML = '';
+        touchAct.textContent = 'E · 대상 없음';
+      } else if (pr.type === 'seat') {
+        const label = state.seated ? '자리에서 일어나기' : '내 책상에 앉기 (88cm)';
+        promptWrap.innerHTML = `<button class="act-btn" id="dyn-act"><kbd>E</kbd>${label}</button>`;
+        document.getElementById('dyn-act').onclick = triggerInteract;
+        touchAct.textContent = `E · ${state.seated ? '일어나기' : '앉기'}`;
+      } else if (pr.type === 'friend') {
+        const k = pr.kid;
+        promptWrap.innerHTML = `<button class="act-btn friend" id="dyn-act"><kbd>E</kbd>${k.name}와(과) 말하기</button>`;
+        document.getElementById('dyn-act').onclick = triggerInteract;
+        touchAct.textContent = `E · ${k.name}`;
+      } else {
+        const m = pr.mission;
+        const done = !!state.records[state.phase][m.id];
+        const warn = state.phase === 2 && m.id === 'switch' && hCm < 127;
+        const txt = warn ? `${m.title} · 손 안 닿음 (점프 가능)` : `${m.title}${done ? ' 다시 확인' : ' 확인하기'}`;
+        promptWrap.innerHTML = `<button class="act-btn ${warn ? 'warn' : ''}" id="dyn-act"><kbd>E</kbd>${txt}</button>`;
+        document.getElementById('dyn-act').onclick = triggerInteract;
+        touchAct.textContent = `E · ${m.title}`;
+      }
+    }
+
+    /* ================= 10. 입력 바인딩 (한/영 IME 무관) ================= */
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      const c = e.code;
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c)) {
+        if (state.started) e.preventDefault();
+      }
+      keys[k] = true;
+      codeKeys[c] = true;
+      if (!state.started) return;
+      if (c === 'KeyE' || c === 'Enter' || k === 'e') triggerInteract();
+      if (c === 'KeyC' || k === 'c') toggleSit();
+      if (c === 'Space') doJump();
+      if (c === 'Digit1' || k === '1') setHeightMode(165);
+      if (c === 'Digit2' || k === '2') setHeightMode(112);
+      if (c === 'Digit3' || k === '3') setHeightMode(88);
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+      codeKeys[e.code] = false;
+    });
+    window.addEventListener('blur', () => {
+      Object.keys(keys).forEach(k => keys[k] = false);
+      Object.keys(codeKeys).forEach(k => codeKeys[k] = false);
+    });
+
+    let dragging = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      state.yaw += dx * 0.0055;
+      state.targetPitch = clamp(state.targetPitch - dy * 0.004, -0.34, 0.56);
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+    document.querySelectorAll('.pad-btn[data-key]').forEach(btn => {
+      const k = btn.dataset.key;
+      const on = (e) => { e.preventDefault(); keys[k] = true; };
+      const off = (e) => { e.preventDefault(); keys[k] = false; };
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+      btn.addEventListener('pointercancel', off);
+    });
+    document.getElementById('touch-jump').onclick = doJump;
+    document.getElementById('touch-sit').onclick = toggleSit;
+    document.getElementById('touch-act').onclick = triggerInteract;
+
+    function enterRoom(cm) {
+      state.started = true;
+      document.getElementById('start-overlay').style.display = 'none';
+      state.px = 4.0;
+      state.pz = 6.45;
+      state.yaw = 0;
+      setHeightMode(cm);
+      beep(cm === 112 ? 392 : 440, 0.06, 'sine', 0.04);
+      showToast(cm === 112 ? '앞에 앉은 친구들에게 다가가 E를 눌러 말을 걸어보세요!' : '교사 눈높이(165cm)입니다. 2번 키로 8살 눈높이와 비교해 보세요.', '', 3200);
+    }
+
+    document.getElementById('start-btn').onclick = () => enterRoom(112);
+    document.getElementById('start-teacher-btn').onclick = () => enterRoom(165);
+
+    document.querySelectorAll('.h-btn').forEach(b => {
+      b.onclick = () => setHeightMode(Number(b.dataset.h));
+    });
+    document.getElementById('phase-switch-btn').onclick = togglePhase;
+
+    document.getElementById('btn-sound').onclick = (e) => {
+      state.soundOn = !state.soundOn;
+      e.target.classList.toggle('on', state.soundOn);
+      e.target.textContent = state.soundOn ? '소리 켬' : '소리 끔';
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      state.px = 4.0; state.pz = 6.45; state.yaw = 0;
+      state.seated = false; state.lightsOn = true;
+      state.activeChat = null;
+      state.records = { 1: {}, 2: {} };
+      setHeightMode(112);
+      showToast('교실 뒤쪽에서 다시 시작합니다.', '', 1800);
+    };
+
+    /* ================= 11. 메인 루프 ================= */
+    let lastT = performance.now();
+    let hudAcc = 0;
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      state.curHeight = lerp(state.curHeight, state.baseHeight, Math.min(1, dt * 8));
+      state.pitch = lerp(state.pitch, state.targetPitch, Math.min(1, dt * 10));
+
+      if (state.jumpOff > 0 || state.jumpVel > 0) {
+        state.jumpOff += state.jumpVel * dt;
+        state.jumpVel -= 9.5 * dt;
+        if (state.jumpOff <= 0) {
+          state.jumpOff = 0; state.jumpVel = 0;
+          beep(120, 0.05, 'sine', 0.04);
+        }
+      }
+
+      if (state.started) {
+        const turnSpd = 2.0;
+        if (codeKeys['ArrowLeft'] || codeKeys['KeyQ'] || keys['arrowleft'] || keys['q']) state.yaw -= turnSpd * dt;
+        if (codeKeys['ArrowRight'] || codeKeys['KeyT'] || keys['arrowright'] || keys['t']) state.yaw += turnSpd * dt;
+
+        let fwd = 0, side = 0;
+        if (codeKeys['KeyW'] || codeKeys['ArrowUp'] || keys['w'] || keys['arrowup']) fwd += 1;
+        if (codeKeys['KeyS'] || codeKeys['ArrowDown'] || keys['s'] || keys['arrowdown']) fwd -= 1;
+        if (codeKeys['KeyD'] || keys['d']) side += 1;
+        if (codeKeys['KeyA'] || keys['a']) side -= 1;
+
+        if (fwd !== 0 || side !== 0) {
+          if (state.seated) {
+            state.seated = false;
+            state.baseHeight = state.phase === 1 ? 1.65 : 1.12;
+            state.targetPitch = state.phase === 1 ? -0.04 : 0.11;
+            updateSidebarUI();
+          }
+          const len = Math.hypot(fwd, side);
+          fwd /= len; side /= len;
+          const speed = state.baseHeight < 1.25 ? 2.15 : 2.95;
+          const dx = (Math.sin(state.yaw) * fwd + Math.cos(state.yaw) * side) * speed * dt;
+          const dz = (-Math.cos(state.yaw) * fwd + Math.sin(state.yaw) * side) * speed * dt;
+          const res = resolveCollisions(state.px + dx, state.pz + dz);
+          state.px = res.x; state.pz = res.z;
+
+          state.bobPhase += dt * 10.5;
+          state.stepTimer -= dt;
+          if (state.stepTimer <= 0 && state.jumpOff === 0) {
+            state.stepTimer = 0.36;
+            beep(95, 0.025, 'triangle', 0.018);
+          }
+        } else {
+          state.bobPhase = 0;
+        }
+      } else {
+        state.yaw = Math.sin(now * 0.00032) * 0.16;
+      }
+
+      renderScene(now);
+      renderMinimap();
+
+      hudAcc += dt;
+      if (hudAcc >= 0.08) {
+        hudAcc = 0;
+        updateLiveHUD();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    resizeView();
+    updateSidebarUI();
+    updateLiveHUD();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
